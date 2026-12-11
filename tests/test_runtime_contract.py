@@ -18,6 +18,7 @@ import pytest
 
 import src.config as cfg_module
 from src.contract_validator import (
+    ValidationError,
     initialize_runtime_schema,
     load_runtime_schema,
     validate_before_publish,
@@ -181,11 +182,11 @@ class TestValidatePayload:
     def test_invalid_payload_raises_validation_error(
         self,
     ):
-        """A payload missing required fields raises jsonschema.ValidationError."""
-        import jsonschema
+        """A payload missing required fields raises ValidationError."""
+        from src.contract_validator import ValidationError
 
         schema = json.loads(_VENDORED_SCHEMA.read_text())
-        with pytest.raises(jsonschema.ValidationError):
+        with pytest.raises(ValidationError):
             validate_payload(
                 {"version": "2.0"},
                 schema,
@@ -339,3 +340,41 @@ class TestValidateBeforePublish:
                 schema,
             )
         assert exc_info.value.code == 1
+
+
+# ---------------------------------------------------------------------------
+# Parity: the on-device validator (fastjsonschema) must agree with the
+# reference implementation (jsonschema) on the vendored contract.
+# ---------------------------------------------------------------------------
+
+
+def _parity_cases():
+    valid = _make_valid_payload()
+    cases = [("valid", valid)]
+    cases.append(("missing_all", {"version": "2.0"}))
+    for key in list(valid):
+        broken = dict(valid)
+        del broken[key]
+        cases.append((f"missing_{key}", broken))
+        wrong = dict(valid)
+        wrong[key] = object.__name__  # a string where most fields are not
+        cases.append((f"string_{key}", wrong))
+    extra = dict(valid)
+    extra["unexpected_field"] = 1
+    cases.append(("extra_field", extra))
+    return cases
+
+
+@pytest.mark.parametrize("name,payload", _parity_cases(), ids=lambda v: v if isinstance(v, str) else "")
+def test_fastjsonschema_matches_reference_validator(name, payload):
+    """fastjsonschema and jsonschema accept and reject the same payloads."""
+    import jsonschema
+
+    schema = json.loads(_VENDORED_SCHEMA.read_text())
+    reference_ok = jsonschema.Draft7Validator(schema).is_valid(payload)
+    try:
+        validate_payload(payload, schema)
+        device_ok = True
+    except ValidationError:
+        device_ok = False
+    assert device_ok == reference_ok, name

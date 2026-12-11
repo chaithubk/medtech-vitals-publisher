@@ -1,2 +1,2 @@
 paho-mqtt==1.6.1
-jsonschema>=4.0.0
+fastjsonschema>=2.18,<3

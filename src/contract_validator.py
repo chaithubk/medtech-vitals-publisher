@@ -14,19 +14,41 @@ Hard-fail behaviour (``sys.exit(1)``):
 
 - Schema file missing, unreadable, or not valid JSON at startup.
 - Outbound payload does not conform to the schema.
+
+Validation uses ``fastjsonschema`` (pure Python, draft-04/06/07). The schema is
+compiled once into a Python function and cached, so per-publish validation is a
+plain function call. ``jsonschema`` >= 4.18 pulls ``rpds-py`` (Rust) into the
+device image, which forces a full Rust toolchain build in Yocto.
 """
 
 import json
 import logging
 import sys
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Callable, Dict, Tuple
 
-import jsonschema
+import fastjsonschema
 
 from src import config
 
 logger = logging.getLogger(__name__)
+
+# Compiled validators keyed by id(schema). The schema dict is kept in the value
+# so its id cannot be reused while the entry exists.
+_COMPILED: Dict[int, Tuple[Dict[str, Any], Callable[[Any], Any]]] = {}
+
+ValidationError = fastjsonschema.JsonSchemaValueException
+
+
+def _compiled_validator(
+    schema: Dict[str, Any],
+) -> Callable[[Any], Any]:
+    """Return the compiled validator for *schema*, compiling it on first use."""
+    entry = _COMPILED.get(id(schema))
+    if entry is None or entry[0] is not schema:
+        entry = (schema, fastjsonschema.compile(schema))
+        _COMPILED[id(schema)] = entry
+    return entry[1]
 
 
 def load_runtime_schema(
@@ -68,12 +90,10 @@ def validate_payload(
         schema: JSON Schema dict.
 
     Raises:
-        jsonschema.ValidationError: When validation fails.
+        ValidationError: When validation fails.
+        fastjsonschema.JsonSchemaDefinitionException: When *schema* is invalid.
     """
-    jsonschema.validate(
-        instance=payload,
-        schema=schema,
-    )
+    _compiled_validator(schema)(payload)
 
 
 def initialize_runtime_schema() -> Dict[
@@ -141,7 +161,7 @@ def validate_before_publish(
             payload,
             schema,
         )
-    except jsonschema.ValidationError as exc:
+    except ValidationError as exc:
         logger.critical(
             "Outbound payload failed contract validation: %s – aborting",
             exc.message,

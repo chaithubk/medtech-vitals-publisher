@@ -12,3 +12,5 @@ safety==3.2.9
 typer<0.13
 click<8.2
 marshmallow<4
+# Reference validator for contract tests only; not shipped on the device.
+jsonschema>=4.0.0

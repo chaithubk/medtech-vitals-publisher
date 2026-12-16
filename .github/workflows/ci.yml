@@ -83,7 +83,6 @@ jobs:
         with:
           name: coverage-report
           path: htmlcov/
-        continue-on-error: true
 
   security:
     name: Security Scanning
@@ -104,16 +103,15 @@ jobs:
       
       - name: Run bandit security check
         run: |
-          # The .bandit file can be used to configure rules, severity, and exclusions, but does NOT control exit code.
-          # --exit-zero ensures Bandit never fails the pipeline, only reports findings.
+          # Full report for the artifact; the gate fails on medium or high severity.
           bandit -r src -f json -o bandit-report.json --exit-zero
-          bandit -r src -f txt --exit-zero
-      
-      - name: Dependency security check
+          bandit -r src -ll
+
+      - name: Dependency vulnerability check (pip-audit)
         run: |
-          safety check --json > safety-report.json || true
-        continue-on-error: true
-      
+          pip-audit -r requirements.txt -f json -o pip-audit-report.json
+          pip-audit -r requirements.txt
+
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -121,8 +119,7 @@ jobs:
           name: security-reports
           path: |
             bandit-report.json
-            safety-report.json
-        continue-on-error: true
+            pip-audit-report.json
 
   contract-and-data-gate:
     name: Contract + Demo Data Gate

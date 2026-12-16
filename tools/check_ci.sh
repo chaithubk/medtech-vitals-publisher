@@ -25,13 +25,13 @@ Usage: tools/check_ci.sh [--fix] [--skip-security] [--help]
 
 Options:
   --fix            Apply auto-fixes (format/import order) before checks.
-  --skip-security  Skip bandit/safety checks.
+  --skip-security  Skip bandit/pip-audit checks.
   --help           Show this message.
 
 Behavior:
   Default mode is check-only (no auto-fix, matches CI).
   Use --fix to auto-fix formatting/imports before checks.
-  Manual fixes still required for: flake8, mypy, pytest, bandit, safety.
+  Manual fixes still required for: flake8, mypy, pytest, bandit, pip-audit.
 EOF
 }
 
@@ -155,7 +155,7 @@ need_cmd docker
 
 if [[ ${SKIP_SECURITY} -eq 0 ]]; then
   need_cmd bandit
-  need_cmd safety
+  need_cmd pip-audit
 fi
 
 
@@ -181,6 +181,11 @@ done
 run_step "Flake8 fatal checks" "flake8 src tests --count --select=E9,F63,F7,F82 --show-source --statistics"
 run_step "Flake8 full checks" "flake8 src tests --count --max-complexity=10 --max-line-length=120 --statistics"
 run_step "Mypy" "mypy src --ignore-missing-imports"
+
+if [[ ${SKIP_SECURITY} -eq 0 ]]; then
+  run_step "Bandit (medium+)" "bandit -r src -ll"
+  run_step "pip-audit" "pip-audit -r requirements.txt"
+fi
 
 # Test suite + coverage gate
 run_step "Pytest + coverage" "pytest tests/ -v --cov=src --cov-report=term-missing --cov-fail-under=80"

@@ -133,6 +133,8 @@ jobs:
           Updated contracts/vitals/contract-pin.json to ${TAG}.
           Bumped CD revision in src/__init__.py."
 
+          # Refresh the lease so a branch left by an earlier failed run is replaced.
+          git fetch origin "+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}" 2>/dev/null || true
           git push --force-with-lease origin "$BRANCH"
 
           PR_NUMBER=$(gh pr list \

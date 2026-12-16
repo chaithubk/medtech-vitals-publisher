@@ -76,9 +76,9 @@ jobs:
           meta = json.loads(Path("contracts/vitals/contract-pin.json").read_text(encoding="utf-8"))
           compat = meta.get("compatibility", {})
           with open(Path(os.environ["GITHUB_OUTPUT_PATH"]), "a", encoding="utf-8") as out:
-              out.write(f"classification={compat.get('classification', 'unknown')}\\n")
-              out.write(f"breaking={str(bool(compat.get('breaking', False))).lower()}\\n")
-              out.write(f"tag={meta.get('tag', '')}\\n")
+              out.write(f"classification={compat.get('classification', 'unknown')}\n")
+              out.write(f"breaking={str(bool(compat.get('breaking', False))).lower()}\n")
+              out.write(f"tag={meta.get('tag', '')}\n")
           PY
 
       - name: Set package version to contract tag

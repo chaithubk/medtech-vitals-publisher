@@ -27,7 +27,7 @@ from typing import Any, Dict, Iterator, Optional
 
 import paho.mqtt.client as mqtt
 
-from src import config
+from src import config, sd_notify
 from src.contract_validator import initialize_runtime_schema, validate_before_publish
 from src.progression import ProgressionEngine
 from src.schema import build_payload
@@ -717,7 +717,10 @@ class VitalsSimulator:
         )
         self._running = True
         self.connect()
+        sd_notify.ready()
         while self._running:
+            # Liveness heartbeat for systemd WatchdogSec: a hung loop stops pinging and is restarted.
+            sd_notify.watchdog()
             if not self.mqtt_client.is_connected():
                 logger.warning("MQTT broker disconnected – reconnecting")
                 self.connect()

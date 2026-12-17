@@ -1,5 +1,7 @@
 # Vitals Publisher
 
+> **Disclaimer.** Personal, independent, educational project built on public standards (IEC 60601-1-8, HL7 FHIR, MQTT, Yocto, PhysioNet 2019, Synthea). It uses synthetic data only, was built on personal time and equipment, is not a clinical device, and is not affiliated with any employer.
+
 Synthetic patient vitals generator for MedTech edge device platform.
 
 ## Documentation Classification

@@ -144,7 +144,10 @@ def classify_sepsis_stage(
 ) -> str:
     """Classify sepsis stage based on scoring and haemodynamic parameters.
 
-    Classification follows Sepsis-3 / Singer et al. (2016) guidelines:
+    Simplified, illustrative staging for synthetic data. It borrows the qSOFA concept from
+    Sepsis-3 (Singer et al., 2016) but is not a Sepsis-3 implementation: Sepsis-3 defines septic
+    shock as vasopressor need to hold MAP >= 65 mmHg plus lactate > 2 mmol/L after fluids.
+    Rules used here:
     - 'septic_shock': qSOFA ≥ 2 AND (bp_sys < 65 mmHg OR lactate > 2 mmol/L)
     - 'sepsis'      : qSOFA ≥ 2
     - 'sirs'        : SIRS score ≥ 2

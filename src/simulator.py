@@ -76,6 +76,9 @@ class MQTTClient:
         self._connected = False
         self._loop_started = False
         self._client = mqtt.Client(client_id=self._client_id)
+        creds = config.mqtt_credentials()
+        if creds:
+            self._client.username_pw_set(*creds)
         self._client.on_connect = self._on_connect
         self._client.on_disconnect = self._on_disconnect
         # Last Will: broker publishes "offline" if the client disconnects unexpectedly

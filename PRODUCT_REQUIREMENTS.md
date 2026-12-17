@@ -111,7 +111,7 @@ Each criterion adds 1 point (max 3):
 2. Systolic BP <= 100 mmHg
 3. Altered mental status (GCS < 15) — Boolean flag
 
-### Sepsis Classification (Sepsis-3, Singer et al. 2016)
+### Sepsis Staging (simplified, illustrative; borrows qSOFA from Sepsis-3, Singer et al. 2016)
 
 | Stage          | Criteria                                                    |
 |----------------|-------------------------------------------------------------|

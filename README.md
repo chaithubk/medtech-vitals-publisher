@@ -413,7 +413,7 @@ All messages are published to `medtech/vitals/latest` as JSON.
 2. Systolic BP <= 100 mmHg
 3. Altered mental status (GCS < 15)
 
-**Sepsis classification** (Sepsis-3, Singer et al. 2016):
+**Sepsis staging** (simplified and illustrative; borrows qSOFA from Sepsis-3, Singer et al. 2016, but is not a Sepsis-3 implementation):
 - `septic_shock`: qSOFA >= 2 AND (BP_sys < 65 OR lactate > 2.0)
 - `sepsis`: qSOFA >= 2
 - `sirs`: SIRS score >= 2

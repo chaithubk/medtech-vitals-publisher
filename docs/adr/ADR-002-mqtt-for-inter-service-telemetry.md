@@ -100,7 +100,7 @@ MQTT's network-based transport enables container-isolated integration testing in
 
 | Standard | Relationship to This Decision |
 |---|---|
-| **IEC 60601-1-8:2006+AMD1:2012** | MQTT broker decoupling supports alarm system availability requirement (§5.2). QoS semantics support alarm delivery reliability. |
+| **IEC 60601-1-8:2006+AMD1:2012** | MQTT broker decoupling supports alarm system availability concept. QoS semantics support alarm delivery reliability. |
 | **HL7 FHIR R4 Subscriptions** | FHIR subscription backplane supports MQTT as a notification channel; this decision preserves FHIR integration optionality. |
 | **IHE DEV — Patient Care Device (PCD)** | IHE PCD profiles specify network transport for device observation data; MQTT over TLS is aligned with the IHE MQTT PoC profile. |
 | **ISO 14971:2019** | Broker restart risk is documented; `restart: unless-stopped` and `service_healthy` dependency chain are the risk controls. |

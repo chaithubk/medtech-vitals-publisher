@@ -158,7 +158,7 @@ The service MUST vendor the telemetry contract schema into `contracts/vitals/` a
 | NFR-001 | Publish interval MUST be configurable without code change | 12-factor app / IEC 62304 §5.5 |
 | NFR-002 | Container MUST pass a `HEALTHCHECK` within 15 seconds of start | Docker best practice; CI gate |
 | NFR-003 | Payload `quality` field MUST reflect signal fidelity using categorical values (`good`, `degraded`, `poor`) | IEC 60601-1-8 alarm reliability |
-| NFR-004 | All scenario transitions MUST be reproducible from the same environment | ISO 14971 §10 (test traceability) |
+| NFR-004 | All scenario transitions MUST be reproducible from the same environment | ISO 14971 (verification traceability, concept only) |
 | NFR-005 | Image MUST be < 500 MB to support edge-constrained deployment testing | Resource constraint |
 
 ---

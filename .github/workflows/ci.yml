@@ -179,23 +179,22 @@ jobs:
         with:
           image: medtech-vitals-publisher:ci
 
-  status:
+  # Aggregate gate: the single required check for branch rulesets. Lists every
+  # job in this workflow; skipped jobs count as passed, failed/cancelled do not.
+  ci-status:
     name: CI Status
-    runs-on: ubuntu-latest
-    needs: [lint, test, security, contract-and-data-gate, smoke-test]
     if: always()
-    
+    needs: [lint, test, security, contract-and-data-gate, smoke-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
     steps:
-      - name: Check if all jobs passed
+      - name: Evaluate job results
+        env:
+          RESULTS: ${{ toJSON(needs) }}
         run: |
-          if [[ "${{ needs.lint.result }}" != "success" && "${{ needs.lint.result }}" != "skipped" ]] || \
-             [[ "${{ needs.test.result }}" != "success" && "${{ needs.test.result }}" != "skipped" ]] || \
-             [[ "${{ needs.security.result }}" != "success" && "${{ needs.security.result }}" != "skipped" ]] || \
-             [[ "${{ needs['contract-and-data-gate'].result }}" != "success" && "${{ needs['contract-and-data-gate'].result }}" != "skipped" ]] || \
-             [[ "${{ needs['smoke-test'].result }}" != "success" && "${{ needs['smoke-test'].result }}" != "skipped" ]]; then
-            echo "❌ Some checks failed"
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if echo "$RESULTS" | jq -e 'any(.[]; .result == "failure" or .result == "cancelled")' >/dev/null; then
+            echo "::error::One or more CI jobs failed or were cancelled."
             exit 1
-          else
-            echo "✅ All checks passed"
-            exit 0
           fi

@@ -1,4 +1,4 @@
 """Vitals Publisher - Synthetic vital signs generator for medical IoT."""
 
-__version__ = "2.2.2"
+__version__ = "2.2.1"
 __author__ = "MedTech Team"

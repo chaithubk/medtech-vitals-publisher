@@ -40,6 +40,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from src.contract_compat import pin_version_from_tag
+
 
 def _load_schema_version() -> str:
     """Load the schema version from the pinned contract metadata.
@@ -58,9 +60,8 @@ def _load_schema_version() -> str:
     with open(contract_pin_path) as f:
         contract_metadata = json.load(f)
 
-    tag = contract_metadata["tag"]  # e.g., "v2.1.0"
-    # Strip the leading 'v' if present
-    return tag.lstrip("v")
+    # e.g. "v3.0.0" -> "3.0.0"; raises ValueError unless strict MAJOR.MINOR.PATCH.
+    return pin_version_from_tag(contract_metadata["tag"])
 
 
 SCHEMA_VERSION = _load_schema_version()

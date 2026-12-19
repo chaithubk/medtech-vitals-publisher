@@ -420,3 +420,13 @@ class TestGenerateSequence:
             seq2,
         ):
             assert r1["hr"] == r2["hr"]
+
+
+def test_o2_sat_never_exceeds_100_in_healthy_stage():
+    """The drift margin used to push healthy SpO2 to ~100.8, above the contract maximum."""
+    peak = 0.0
+    for seed in range(100):
+        engine = ProgressionEngine(scenario="healthy", seed=seed, ticks_per_stage={"healthy": -1})
+        for reading in engine.generate_sequence(150):
+            peak = max(peak, reading["o2_sat"])
+    assert peak <= 100.0

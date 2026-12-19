@@ -25,6 +25,8 @@ import random
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+_O2_SAT_MAX = 100.0
+
 # ---------------------------------------------------------------------------
 # Stage definitions
 # ---------------------------------------------------------------------------
@@ -547,9 +549,13 @@ class ProgressionEngine:
             self._bp_dia,
             *params["bp_dia"],
         )
-        self._o2_sat = self._drift_toward(
-            self._o2_sat,
-            *params["o2_sat"],
+        # SpO2 is a percentage; the drift margin must not push it past 100 (contract maximum).
+        self._o2_sat = min(
+            _O2_SAT_MAX,
+            self._drift_toward(
+                self._o2_sat,
+                *params["o2_sat"],
+            ),
         )
         self._temp = self._drift_toward(
             self._temp,

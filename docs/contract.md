@@ -76,3 +76,13 @@ MEDTECH_VITALS_SCHEMA=/path/to/your/schema.json python -m src --scenario healthy
 > non-default location (e.g. local development or alternative rootfs layouts).
 > The copied CI schema (`contracts/vitals/vitals.schema.json`) is used by CI tests
 > and is unaffected by the runtime path.
+
+## Version rule (ADR 0003)
+
+The publisher emits exactly the pinned contract version as `version`
+(`contracts/vitals/contract-pin.json`, `v3.0.0` -> `3.0.0`); startup fails if the tag is
+not strict `MAJOR.MINOR.PATCH`. `src/contract_compat.py` is the shared helper, copied
+unchanged from `medtech-telemetry-contract/helpers/python/`; `tests/vectors/` holds the
+shared vectors. Each release declares its contract in the
+`org.medtech.contract.version` image label and a `Contract:` line in the release notes.
+A release that changes the pinned contract MAJOR is a service MAJOR bump.

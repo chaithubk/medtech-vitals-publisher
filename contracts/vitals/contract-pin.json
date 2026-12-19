@@ -1,16 +1,16 @@
 {
   "contract_repo": "chaithubk/medtech-telemetry-contract",
-  "tag": "v2.2.2",
-  "commit_sha": "eee3b83a42b87890d3239c7742ceef69ad6ee38f",
+  "tag": "v3.0.0",
+  "commit_sha": "fd8b2f97a2b60030fc3c53dcedeb1461acf0c615",
   "schema_path": "schemas/vitals/vitals.schema.json",
   "resolved_schema_path": "schemas/vitals/vitals.schema.json",
   "local_schema": "contracts/vitals/vitals.schema.json",
-  "synced_at_utc": "2026-12-17T07:25:46Z",
+  "synced_at_utc": "2026-12-19T09:01:27Z",
   "compatibility": {
-    "classification": "patch",
-    "breaking": false,
+    "classification": "breaking",
+    "breaking": true,
     "source": "semver",
-    "release_notes_breaking_hint": false
+    "release_notes_breaking_hint": true
   },
   "schema_diff": {
     "required_added": [],

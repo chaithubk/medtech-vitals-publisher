@@ -99,6 +99,12 @@ jobs:
           sed -i -E "s/^__version__ = \".*\"/__version__ = \"${NEW_VERSION}\"/" "$VERSION_FILE"
           echo "Set __version__ to $NEW_VERSION"
 
+      - name: Vendor shared version helper (no-op until the tag ships helpers/)
+        env:
+          GH_TOKEN: ${{ secrets.CD_PAT || secrets.GITHUB_TOKEN }}
+        run: |
+          bash .github/scripts/contract_helper_sync.sh fetch "${{ steps.resolve.outputs.tag }}" src/contract_compat.py tests/vectors/version-compat.json
+
       - name: Check for changes
         id: changes
         run: |
@@ -124,7 +130,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
           git checkout -B "$BRANCH"
-          git add contracts/vitals src/__init__.py
+          git add contracts/vitals src/__init__.py src/contract_compat.py tests/vectors/version-compat.json
           git commit -m "chore: vendor telemetry contract ${TAG}
 
           Vendored contracts/vitals/vitals.schema.json from:

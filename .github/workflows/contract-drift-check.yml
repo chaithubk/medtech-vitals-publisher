@@ -32,9 +32,9 @@ jobs:
           import json
           from pathlib import Path
 
-          p = Path("contracts/vitals/contract-pin.json")
+          p = Path("contracts/contract-pin.json")
           if not p.exists():
-            raise SystemExit("Missing contracts/vitals/contract-pin.json")
+            raise SystemExit("Missing contracts/contract-pin.json")
           print(json.loads(p.read_text(encoding="utf-8")).get("tag", ""))
           PY
           )
@@ -89,7 +89,7 @@ jobs:
             echo "   Current pin : $PINNED"
             echo "   Target tag  : $TARGET"
             echo ""
-            echo "An automated vendoring PR will be created for tag $TARGET."
+            echo "An automated update PR will be created for tag $TARGET."
           fi
 
   auto-vendor:
@@ -113,5 +113,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.CD_PAT || github.token }}
         run: |
-          TAG="$(jq -r '.tag' contracts/vitals/contract-pin.json)"
+          TAG="$(jq -r '.tag' contracts/contract-pin.json)"
           bash .github/scripts/contract_helper_sync.sh verify "$TAG" src/contract_compat.py tests/vectors/version-compat.json

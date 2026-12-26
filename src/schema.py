@@ -5,8 +5,8 @@ This module defines the canonical v2 payload structure published to
 required by downstream edge-analytics consumers.
 
 The schema version is dynamically loaded from the pinned contract metadata
-(contracts/vitals/contract-pin.json) at import time, ensuring that the
-publisher always sends the version that matches the vendored contract.
+(contracts/contract-pin.json) at import time, ensuring that the
+publisher always sends the version that matches the pinned contract.
 
 v2 Payload Fields
 -----------------
@@ -46,7 +46,7 @@ from src.contract_compat import pin_version_from_tag
 def _load_schema_version() -> str:
     """Load the schema version from the pinned contract metadata.
 
-    Reads the contract tag from contracts/vitals/contract-pin.json and
+    Reads the contract tag from contracts/contract-pin.json and
     extracts the semantic version (e.g., "v2.1.0" -> "2.1.0").
 
     Returns:
@@ -56,7 +56,7 @@ def _load_schema_version() -> str:
         FileNotFoundError: If contract-pin.json cannot be found.
         KeyError: If the 'tag' field is missing from contract metadata.
     """
-    contract_pin_path = Path(__file__).parent.parent / "contracts" / "vitals" / "contract-pin.json"
+    contract_pin_path = Path(__file__).parent.parent / "contracts" / "contract-pin.json"
     with open(contract_pin_path) as f:
         contract_metadata = json.load(f)
 

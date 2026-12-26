@@ -1,17 +1,17 @@
 """Shared pytest fixtures for the test suite."""
 
-from pathlib import Path
-
 import pytest
 
-_VENDORED_SCHEMA = Path(__file__).parent.parent / "contracts" / "vitals" / "vitals.schema.json"
+from scripts import contract_schemas
+
+VITALS_SCHEMA = contract_schemas.cached() / "vitals" / "vitals.schema.json"
 
 
 @pytest.fixture(autouse=True)
-def use_vendored_schema(
+def use_pinned_schema(
     monkeypatch,
 ):
-    """Point VITALS_SCHEMA_PATH at the vendored schema for all tests.
+    """Point VITALS_SCHEMA_PATH at the pinned contract schema for all tests.
 
     This ensures VitalsSimulator construction (which calls
     initialize_runtime_schema at startup) succeeds in the test environment
@@ -19,5 +19,5 @@ def use_vendored_schema(
     """
     monkeypatch.setattr(
         "src.config.VITALS_SCHEMA_PATH",
-        str(_VENDORED_SCHEMA),
+        str(VITALS_SCHEMA),
     )

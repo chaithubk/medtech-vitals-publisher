@@ -1,6 +1,6 @@
 # CLAUDE.md: medtech-vitals-publisher
 
-Python 3.11 synthetic vitals producer (paho-mqtt). Single writer for `medtech/vitals/latest`. Validates every payload against the vendored contract before publishing.
+Python 3.11 synthetic vitals producer (paho-mqtt). Single writer for `medtech/vitals/latest`. Validates every payload against the pinned contract schema before publishing.
 
 ## Git, branch, commit and PR rules
 
@@ -31,7 +31,7 @@ These rules apply to every branch, commit, PR description and review comment in 
 ## Platform invariants
 
 - MQTT single writer per topic: `medtech/vitals/latest` (vitals-publisher), `medtech/predictions/sepsis` (edge-analytics). Flag any topic or schema drift in the PR.
-- Payloads follow `chaithubk/medtech-telemetry-contract`; consumers pin it by tag and commit in `contract-pin.json`. Do not hand-edit vendored schemas.
+- Payloads follow `chaithubk/medtech-telemetry-contract`; consumers pin it by tag and commit in `contract-pin.json`. This repo keeps no schema copies: `scripts/contract_schemas.py` downloads them at the pinned commit for tests and image builds, never at runtime.
 - No hardcoded hosts: read `MQTT_BROKER`, `MQTT_PORT` and other settings from the environment.
 - Synthetic data only. No PHI.
 

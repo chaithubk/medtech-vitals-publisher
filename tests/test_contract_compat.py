@@ -18,6 +18,6 @@ def test_version_vectors(case):
 
 
 def test_emitted_version_is_the_pin():
-    pin = json.loads((ROOT / "contracts" / "vitals" / "contract-pin.json").read_text())
+    pin = json.loads((ROOT / "contracts" / "contract-pin.json").read_text())
     assert SCHEMA_VERSION == pin["tag"].lstrip("v")
     assert cc.check_version(SCHEMA_VERSION, SCHEMA_VERSION) == cc.ACCEPT

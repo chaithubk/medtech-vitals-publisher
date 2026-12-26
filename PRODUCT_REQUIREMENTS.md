@@ -7,7 +7,7 @@
 **Last Updated:** 2026-05-29
 
 **Normative Source Note:** Runtime behavior and compatibility guarantees are
-normatively defined by `README.md`, `src/`, `tests/`, and `contracts/vitals/`.
+normatively defined by `README.md`, `src/`, `tests/`, and `contracts/`.
 
 ## Problem
 

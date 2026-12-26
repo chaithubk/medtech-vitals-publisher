@@ -8,7 +8,7 @@ This repository intentionally keeps both implementation-facing and product-facin
 documentation. Each document is explicitly classified to reduce drift:
 
 - **Normative (must match code/tests/contracts):** `README.md`, `contracts/README.md`,
-  `contracts/vitals/vitals.schema.json`, `contracts/vitals/contract-pin.json`
+  `contracts/contract-pin.json`
 - **Aspirational (planning/learning, may describe future intent):**
   `PRODUCT_REQUIREMENTS.md`, `docs/prd/PRD-002-vitals-publisher.md`,
   `docs/product-learning.md`, `docs/product-evidence/*`, `docs/validation/*`

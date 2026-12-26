@@ -7,7 +7,7 @@
 **Last Updated:** 2026-05-29
 
 **Normative Source Note:** Runtime behavior and compatibility guarantees are
-normatively defined by `README.md`, `src/`, `tests/`, and `contracts/vitals/`.
+normatively defined by `README.md`, `src/`, `tests/`, and `contracts/`.
 
 ## Context
 The vitals publisher is a critical component in providing deterministic synthetic vitals and a broker for downstream services. However, gaps in clinical realism validation, outcome reporting, and discovery traceability have been identified. Addressing these gaps is essential to ensure the product's reliability, clinical relevance, and stakeholder trust.

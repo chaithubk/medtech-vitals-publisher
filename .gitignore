@@ -50,3 +50,6 @@ Thumbs.db
 .ci-local/
 bandit-report.json
 pip-audit-report.json
+
+# Schemas downloaded from medtech-telemetry-contract
+.contract-schemas/

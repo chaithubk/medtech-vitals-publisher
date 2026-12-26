@@ -1,8 +1,7 @@
 """Contract compliance test.
 
 Validates that the v2 payload produced by the current production code path
-conforms to the vendored telemetry contract schema in
-``contracts/vitals/vitals.schema.json``.
+conforms to the telemetry contract schema at the pinned commit.
 
 Any drift between the publisher output and the pinned contract will cause
 this test to fail immediately, making schema mismatch visible in CI before
@@ -18,29 +17,25 @@ import pytest
 from src.progression import ProgressionEngine
 from src.schema import SCHEMA_VERSION, build_payload
 from src.synthea_bridge import SyntheaBridge
+from tests.conftest import VITALS_SCHEMA
 
 # ---------------------------------------------------------------------------
 # Schema fixture
 # ---------------------------------------------------------------------------
 
 _REPO_ROOT = Path(__file__).parent.parent
-_SCHEMA_PATH = _REPO_ROOT / "contracts" / "vitals" / "vitals.schema.json"
 _DEMO_CSV = _REPO_ROOT / "data" / "synthea" / "demo" / "csv"
 _DEMO_SEPSIS_PATIENT = "79590754-4679-dafd-8aab-103706580fff"
 
 
 @pytest.fixture(scope="module")
 def vitals_schema() -> dict:
-    """Load the vendored telemetry contract schema once per test module.
+    """Load the pinned telemetry contract schema once per test module.
 
     The schema version is dynamically managed by contract-pin.json and
     reflects the pinned contract tag version.
     """
-    assert _SCHEMA_PATH.exists(), (
-        f"Vendored schema not found at {_SCHEMA_PATH}. "
-        "Run `python scripts/vendor_telemetry_contract.py` to populate it."
-    )
-    return json.loads(_SCHEMA_PATH.read_text())
+    return json.loads(VITALS_SCHEMA.read_text())
 
 
 # ---------------------------------------------------------------------------
@@ -141,7 +136,7 @@ def _generate_synthea_payload(
 
 
 class TestContractCompliance:
-    """Validates that generated payloads conform to the active vendored schema."""
+    """Validates that generated payloads conform to the pinned schema."""
 
     @pytest.mark.parametrize(
         "scenario,stage",
@@ -205,7 +200,7 @@ class TestContractCompliance:
         self,
         vitals_schema,
     ):
-        """Synthea-backed emissions must validate against the vendored schema."""
+        """Synthea-backed emissions must validate against the pinned schema."""
         (
             payload,
             raw,

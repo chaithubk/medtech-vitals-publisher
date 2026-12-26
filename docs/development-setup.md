@@ -58,6 +58,7 @@ ssh -T git@github.com
 
 ```bash
 python -m pytest -q
+export MEDTECH_VITALS_SCHEMA="$(python scripts/contract_schemas.py)/vitals/vitals.schema.json"
 python -m src --scenario healthy
 ```
 

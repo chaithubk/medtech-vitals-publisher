@@ -11,7 +11,6 @@ Covers:
 
 import json
 import os
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -26,17 +25,15 @@ from src.contract_validator import (
 )
 from src.progression import ProgressionEngine
 from src.schema import build_payload
+from tests.conftest import VITALS_SCHEMA
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
 
 
-_VENDORED_SCHEMA = Path(__file__).parent.parent / "contracts" / "vitals" / "vitals.schema.json"
-
-
 def _make_valid_payload() -> dict:
-    """Return a payload dict that conforms to the vendored contract schema."""
+    """Return a payload dict that conforms to the pinned contract schema."""
     engine = ProgressionEngine(
         scenario="healthy",
         seed=42,
@@ -172,7 +169,7 @@ class TestValidatePayload:
         self,
     ):
         """A payload conforming to the schema raises no error."""
-        schema = json.loads(_VENDORED_SCHEMA.read_text())
+        schema = json.loads(VITALS_SCHEMA.read_text())
         payload = _make_valid_payload()
         validate_payload(
             payload,
@@ -185,7 +182,7 @@ class TestValidatePayload:
         """A payload missing required fields raises ValidationError."""
         from src.contract_validator import ValidationError
 
-        schema = json.loads(_VENDORED_SCHEMA.read_text())
+        schema = json.loads(VITALS_SCHEMA.read_text())
         with pytest.raises(ValidationError):
             validate_payload(
                 {"version": "2.0"},
@@ -206,7 +203,7 @@ class TestInitializeRuntimeSchema:
         tmp_path,
     ):
         """A valid schema file returns the parsed dict without calling sys.exit."""
-        schema = json.loads(_VENDORED_SCHEMA.read_text())
+        schema = json.loads(VITALS_SCHEMA.read_text())
         schema_file = tmp_path / "schema.json"
         schema_file.write_text(
             json.dumps(schema),
@@ -297,8 +294,8 @@ class TestValidateBeforePublish:
     def test_valid_payload_does_not_exit(
         self,
     ):
-        """No sys.exit when payload conforms to the vendored schema."""
-        schema = json.loads(_VENDORED_SCHEMA.read_text())
+        """No sys.exit when payload conforms to the pinned schema."""
+        schema = json.loads(VITALS_SCHEMA.read_text())
         payload = _make_valid_payload()
         validate_before_publish(
             payload,
@@ -309,7 +306,7 @@ class TestValidateBeforePublish:
         self,
     ):
         """sys.exit(1) is called when payload fails schema validation."""
-        schema = json.loads(_VENDORED_SCHEMA.read_text())
+        schema = json.loads(VITALS_SCHEMA.read_text())
         bad_payload = {"version": "1.0"}  # wrong version + missing required fields
         with pytest.raises(SystemExit) as exc_info:
             validate_before_publish(
@@ -323,7 +320,7 @@ class TestValidateBeforePublish:
         tmp_path,
     ):
         """Validation is always enforced — no opt-in flag required."""
-        schema = json.loads(_VENDORED_SCHEMA.read_text())
+        schema = json.loads(VITALS_SCHEMA.read_text())
         bad_payload = {"version": "1.0"}
         # Even with no MEDTECH_STRICT_CONTRACT env var set, validation runs.
         env = {k: v for k, v in os.environ.items() if "STRICT" not in k}
@@ -344,7 +341,7 @@ class TestValidateBeforePublish:
 
 # ---------------------------------------------------------------------------
 # Parity: the on-device validator (fastjsonschema) must agree with the
-# reference implementation (jsonschema) on the vendored contract.
+# reference implementation (jsonschema) on the pinned contract.
 # ---------------------------------------------------------------------------
 
 
@@ -370,7 +367,7 @@ def test_fastjsonschema_matches_reference_validator(name, payload):
     """fastjsonschema and jsonschema accept and reject the same payloads."""
     import jsonschema
 
-    schema = json.loads(_VENDORED_SCHEMA.read_text())
+    schema = json.loads(VITALS_SCHEMA.read_text())
     reference_ok = jsonschema.Draft7Validator(schema).is_valid(payload)
     try:
         validate_payload(payload, schema)

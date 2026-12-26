@@ -12,7 +12,7 @@ env:
 
 jobs:
   lint:
-    name: Lint & Code Quality
+    name: Lint
     runs-on: ubuntu-latest
     
     steps:
@@ -44,7 +44,7 @@ jobs:
           mypy src --ignore-missing-imports
 
   test:
-    name: Unit Tests & Coverage
+    name: Unit tests
     runs-on: ubuntu-latest
     needs: lint
     
@@ -61,6 +61,12 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt
       
+      - name: Cache the contract schemas
+        uses: actions/cache@v4
+        with:
+          path: .contract-schemas
+          key: contract-schemas-${{ hashFiles('contracts/contract-pin.json') }}
+
       - name: Run tests with coverage
         run: |
           pytest tests/ -v \
@@ -85,7 +91,7 @@ jobs:
           path: htmlcov/
 
   security:
-    name: Security Scanning
+    name: Security scan
     runs-on: ubuntu-latest
     needs: lint
     
@@ -122,7 +128,7 @@ jobs:
             pip-audit-report.json
 
   contract-and-data-gate:
-    name: Contract + Demo Data Gate
+    name: Contract and demo data tests
     runs-on: ubuntu-latest
     needs: [lint, test]
     env:
@@ -144,16 +150,23 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt
 
+      - name: Cache the contract schemas
+        uses: actions/cache@v4
+        with:
+          path: .contract-schemas
+          key: contract-schemas-${{ hashFiles('contracts/contract-pin.json') }}
+
       - name: Verify contract and real demo dataset behavior
         run: |
           test -d data/synthea/demo/csv
           pytest -v --maxfail=1 \
             tests/test_contract_pin_metadata.py \
             tests/test_contract_schema_v2.py \
+            tests/test_contract_schemas.py \
             tests/test_demo_dataset.py
 
-  smoke-test:
-    name: Build & Smoke-test Docker Image
+  image-test:
+    name: Image test
     runs-on: ubuntu-latest
     needs: [lint, test, contract-and-data-gate]
     permissions:
@@ -184,7 +197,7 @@ jobs:
   ci-status:
     name: CI Status
     if: always()
-    needs: [lint, test, security, contract-and-data-gate, smoke-test]
+    needs: [lint, test, security, contract-and-data-gate, image-test]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions: {}

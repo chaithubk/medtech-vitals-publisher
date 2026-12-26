@@ -257,6 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Contract is already pinned to {tag}.")
         return 0
 
+    target["sha256"] = contract_schemas.hashes(target)
     diff = _schema_diff(_vitals_schema(previous), _vitals_schema(target))
     classification, breaking, compat_source = _compatibility_from_semver_and_diff(
         previous_tag, tag, diff

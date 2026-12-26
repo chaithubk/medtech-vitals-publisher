@@ -19,5 +19,8 @@
     "properties_removed": [],
     "type_changed": []
   },
-  "application_code_changes_required": false
+  "application_code_changes_required": false,
+  "sha256": {
+    "schemas/vitals/vitals.schema.json": "db6176334b998eb9dc6f3841cdec9407e7fd564cb3a69910e5d8fbb946b7e288"
+  }
 }

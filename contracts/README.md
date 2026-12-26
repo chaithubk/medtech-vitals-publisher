@@ -10,7 +10,8 @@ commit, the schemas this service uses and a summary of the last update.
 | Container image | The `contract` stage of the `Dockerfile` downloads it while the image is built |
 | Device image | The `medtech-system` recipe in medtech-device-os installs it from the contract repo |
 
-Every download uses the pinned commit, never a branch or tag. Nothing is downloaded at runtime.
+Every download uses the pinned commit, never a branch or tag, and each file must match its
+SHA-256 in the pin. Nothing is downloaded at runtime.
 
 ## Update the pin
 

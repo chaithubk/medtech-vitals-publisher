@@ -5,6 +5,9 @@ Moved from the root README. All simulator options and environment variables.
 ## Running the Simulator
 
 ```bash
+# The contract schema, needed once per shell
+export MEDTECH_VITALS_SCHEMA="$(python scripts/contract_schemas.py)/vitals/vitals.schema.json"
+
 # Default scenario (healthy)
 python -m src --scenario healthy
 

@@ -61,6 +61,12 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt
       
+      - name: Cache the contract schemas
+        uses: actions/cache@v4
+        with:
+          path: .contract-schemas
+          key: contract-schemas-${{ hashFiles('contracts/vitals/contract-pin.json') }}
+
       - name: Run tests with coverage
         run: |
           pytest tests/ -v \
@@ -144,12 +150,19 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt
 
+      - name: Cache the contract schemas
+        uses: actions/cache@v4
+        with:
+          path: .contract-schemas
+          key: contract-schemas-${{ hashFiles('contracts/vitals/contract-pin.json') }}
+
       - name: Verify contract and real demo dataset behavior
         run: |
           test -d data/synthea/demo/csv
           pytest -v --maxfail=1 \
             tests/test_contract_pin_metadata.py \
             tests/test_contract_schema_v2.py \
+            tests/test_contract_schemas.py \
             tests/test_demo_dataset.py
 
   smoke-test:

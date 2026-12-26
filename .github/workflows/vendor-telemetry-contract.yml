@@ -1,4 +1,4 @@
-name: Vendor Telemetry Contract
+name: Update Telemetry Contract
 
 on:
   repository_dispatch:
@@ -7,14 +7,14 @@ on:
     inputs:
       tag:
         description: >
-          Contract repo tag to vendor (e.g. v2.1.0).
+          Contract repo tag to pin (e.g. v2.1.0).
           Leave blank to use the latest published tag automatically.
         required: false
         default: ""
   workflow_call:
     inputs:
       tag:
-        description: Contract repo tag to vendor.
+        description: Contract repo tag to pin.
         required: false
         type: string
 
@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   vendor:
-    name: Vendor schema and open PR
+    name: Open contract update PR
     runs-on: ubuntu-latest
 
     steps:
@@ -58,11 +58,11 @@ jobs:
             echo "Resolved latest tag: $LATEST"
           fi
 
-      - name: Run vendoring script
+      - name: Update the contract pin
         run: |
-          python scripts/vendor_telemetry_contract.py \
+          python scripts/update_contract_pin.py \
             --tag "${{ steps.resolve.outputs.tag }}" \
-            --summary-file /tmp/vendor-pr-summary.md
+            --summary-file /tmp/contract-pr-summary.md
 
       - name: Read compatibility metadata
         id: compat
@@ -92,7 +92,7 @@ jobs:
         run: |
           if git diff --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No changes — schema is already up to date."
+            echo "No changes — contract is already up to date."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "Changes detected:"
@@ -113,12 +113,10 @@ jobs:
 
           git checkout -B "$BRANCH"
           git add contracts/vitals src/contract_compat.py tests/vectors/version-compat.json
-          git commit -m "chore: vendor telemetry contract ${TAG}
+          git commit -m "chore: update telemetry contract to ${TAG}
 
-          Vendored contracts/vitals/vitals.schema.json from:
-          chaithubk/medtech-telemetry-contract@${TAG}
-
-          Updated contracts/vitals/contract-pin.json to ${TAG}."
+          Updated contracts/vitals/contract-pin.json to
+          chaithubk/medtech-telemetry-contract@${TAG}."
 
           # Refresh the lease so a branch left by an earlier failed run is replaced.
           git fetch origin "+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}" 2>/dev/null || true
@@ -131,7 +129,7 @@ jobs:
             --json number \
             --jq '.[0].number')
 
-          SUMMARY_FILE="/tmp/vendor-pr-summary.md"
+          SUMMARY_FILE="/tmp/contract-pr-summary.md"
           if [ -f "$SUMMARY_FILE" ]; then
             SUMMARY_CONTENT=$(cat "$SUMMARY_FILE")
           else
@@ -140,7 +138,7 @@ jobs:
 
           PR_BODY="## Automated contract update
 
-          This PR vendors the MedTech telemetry contract from
+          This PR pins a new release of
           [chaithubk/medtech-telemetry-contract](https://github.com/chaithubk/medtech-telemetry-contract).
 
           ${SUMMARY_CONTENT}
@@ -152,17 +150,17 @@ jobs:
           - [ ] Confirm CI contract and integration tests pass
           - [ ] For breaking updates, complete migration checklist before merge
 
-          _Generated automatically by the **Vendor Telemetry Contract** workflow._"
+          _Generated automatically by the **Update Telemetry Contract** workflow._"
 
           if [ -n "$PR_NUMBER" ] && [ "$PR_NUMBER" != "null" ]; then
             echo "PR #$PR_NUMBER already exists for $BRANCH; updating title/body."
             gh pr edit "$PR_NUMBER" \
-              --title "chore: vendor telemetry contract ${TAG}" \
+              --title "chore: update telemetry contract to ${TAG}" \
               --body "$PR_BODY"
             gh pr edit "$PR_NUMBER" --add-label "contract-update" --add-label "compat:${CLASSIFICATION}" || true
           else
             gh pr create \
-              --title "chore: vendor telemetry contract ${TAG}" \
+              --title "chore: update telemetry contract to ${TAG}" \
               --body "$PR_BODY" \
               --base main \
               --head "$BRANCH"

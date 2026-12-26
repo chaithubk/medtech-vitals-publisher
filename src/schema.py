@@ -6,7 +6,7 @@ required by downstream edge-analytics consumers.
 
 The schema version is dynamically loaded from the pinned contract metadata
 (contracts/vitals/contract-pin.json) at import time, ensuring that the
-publisher always sends the version that matches the vendored contract.
+publisher always sends the version that matches the pinned contract.
 
 v2 Payload Fields
 -----------------

@@ -90,7 +90,7 @@ The **MedTech Vitals Publisher** fills this gap. It is a deterministic, scenario
 - Integrated Mosquitto broker (port 1883)
 - Configurable publish interval via `PUBLISH_INTERVAL_S` environment variable
 - Scenario selection via `SCENARIO` environment variable
-- Telemetry contract vendoring (`contracts/vitals/`) and drift detection CI workflow
+- Telemetry contract pin (`contracts/vitals/contract-pin.json`) and drift detection CI workflow
 - GHCR image publishing with pinned release tags
 - Docker healthcheck via `mosquitto_pub` probe
 
@@ -145,9 +145,9 @@ Every published payload MUST conform to the telemetry contract (`vitals.schema.j
 
 The service MUST start a Mosquitto broker on port 1883 and publish on `medtech/vitals/latest` using QoS 1 (at-least-once delivery).
 
-### FR-004: Contract Vendoring
+### FR-004: Contract Pinning
 
-The service MUST vendor the telemetry contract schema into `contracts/vitals/` at build time, and CI MUST detect drift if the upstream contract releases a new version.
+The service MUST take the telemetry contract schema from the contract repository at the pinned commit when tests run and images are built, and MUST keep no copy, and CI MUST detect drift if the upstream contract releases a new version.
 
 ---
 
@@ -180,7 +180,7 @@ The service MUST vendor the telemetry contract schema into `contracts/vitals/` a
 |---|---|---|---|
 | Scenario drift from real clinical vitals profiles | Medium | High (invalid inference testing) | Clinically reviewed Synthea reference profiles document acceptable ranges |
 | MQTT broker crash silently starves downstream services | Low | High (no inference, no alarm) | Docker healthcheck + `depends_on: service_healthy` in compose |
-| Schema drift between publisher and contract | Medium | High (downstream parse failures) | Contract vendoring + CI drift-check workflow |
+| Schema drift between publisher and contract | Medium | High (downstream parse failures) | Contract pin + CI drift-check workflow |
 | Publish interval misconfigured to 0 | Low | Medium (CPU saturation) | Input validation guard at startup |
 
 ---
@@ -189,7 +189,7 @@ The service MUST vendor the telemetry contract schema into `contracts/vitals/` a
 
 | Dependency | Repo | Note |
 |---|---|---|
-| Telemetry Contract | `medtech-telemetry-contract` | Schema vendored at build time; drift-check on release |
+| Telemetry Contract | `medtech-telemetry-contract` | Schema downloaded at the pinned commit at build time; drift-check on release |
 | Edge Analytics | `medtech-edge-analytics` | Subscribes to `medtech/vitals/latest` |
 | Clinician UI | `medtech-clinician-ui` | Subscribes to `medtech/vitals/latest` |
 | Platform | `medtech-platform` | Pinned image tag in `docker-compose.yml` |

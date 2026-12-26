@@ -1,3 +1,10 @@
+# The schemas come from medtech-telemetry-contract at the commit in contract-pin.json.
+FROM python:3.11-bookworm AS contract
+WORKDIR /contract
+COPY scripts/contract_schemas.py scripts/
+COPY contracts/vitals/contract-pin.json contracts/vitals/
+RUN python scripts/contract_schemas.py /schemas
+
 FROM python:3.11-bookworm
 
 WORKDIR /app
@@ -17,9 +24,8 @@ COPY tests/ ./tests/
 COPY contracts/ ./contracts/
 COPY mosquitto.conf /etc/mosquitto/mosquitto.conf
 
-# Install the vendored runtime schema at the device rootfs path expected by the app.
-RUN mkdir -p /usr/share/medtech/contracts/vitals && \
-    cp ./contracts/vitals/vitals.schema.json /usr/share/medtech/contracts/vitals/vitals.schema.json
+# Same path as on the device; the app validates every payload against it.
+COPY --from=contract /schemas/ /usr/share/medtech/contracts/
 
 # Startup script: launch mosquitto broker then the Python simulator
 COPY entrypoint.sh /entrypoint.sh

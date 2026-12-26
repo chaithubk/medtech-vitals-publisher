@@ -5,13 +5,19 @@
 |---|---|
 | **ADR ID** | ADR-001 |
 | **Title** | Contract Management Migration (Legacy Files → Metadata Pinning) |
-| **Status** | Accepted |
+| **Status** | Accepted, amended 2026-12-26 |
 | **Date** | 2026-05-10 |
 | **Deciders** | Vitals Publisher Maintainers |
 | **Affected Repos** | `medtech-vitals-publisher` |
 
 ---
 
+
+> **Amended 2026-12-26:** the local schema file is gone. `contract-pin.json` stays, and the
+> schema is downloaded from the contract repository at the pinned commit when tests run and
+> images are built. A second copy could differ from the contract without anyone noticing, and
+> the device never used it: its image installs the schema from the contract repository.
+> See [contracts/README.md](../../contracts/README.md).
 
 ## Context
 

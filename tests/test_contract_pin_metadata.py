@@ -1,16 +1,13 @@
-"""Contract pin metadata consistency tests.
-
-Ensures the vendored schema and the structured pin metadata stay aligned.
-"""
+"""The contract pin names the release, its commit and the schemas this service uses."""
 
 import json
+import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent
 CONTRACTS_DIR = REPO_ROOT / "contracts"
 VITALS_DIR = CONTRACTS_DIR / "vitals"
 PIN_FILE = VITALS_DIR / "contract-pin.json"
-SCHEMA_FILE = VITALS_DIR / "vitals.schema.json"
 
 
 def _load_json(
@@ -27,8 +24,7 @@ def test_pin_file_exists_and_has_required_fields():
         "contract_repo",
         "tag",
         "commit_sha",
-        "schema_path",
-        "local_schema",
+        "schemas",
         "synced_at_utc",
         "compatibility",
         "schema_diff",
@@ -38,20 +34,14 @@ def test_pin_file_exists_and_has_required_fields():
     assert not missing, f"Missing required metadata fields: {sorted(missing)}"
 
 
-def test_pin_schema_path_and_local_schema_are_expected():
+def test_pin_names_the_vitals_schema():
     pin = _load_json(PIN_FILE)
-    assert pin["schema_path"] == "schemas/vitals/vitals.schema.json"
-    assert pin["local_schema"] == "contracts/vitals/vitals.schema.json"
+    assert pin["schemas"] == {"medtech/vitals/latest": "schemas/vitals/vitals.schema.json"}
+    assert re.fullmatch(r"[0-9a-f]{40}", pin["commit_sha"])
 
 
-def test_schema_file_exists_and_is_valid_json():
-    assert SCHEMA_FILE.exists(), f"Missing vendored schema: {SCHEMA_FILE}"
-    schema = _load_json(SCHEMA_FILE)
-    assert isinstance(
-        schema,
-        dict,
-    )
-    assert schema.get("type") == "object"
+def test_repo_keeps_no_schema_copy():
+    assert not list(CONTRACTS_DIR.rglob("*.schema.json"))
 
 
 def test_compatibility_metadata_shape():

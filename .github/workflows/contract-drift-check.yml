@@ -89,7 +89,7 @@ jobs:
             echo "   Current pin : $PINNED"
             echo "   Target tag  : $TARGET"
             echo ""
-            echo "An automated vendoring PR will be created for tag $TARGET."
+            echo "An automated update PR will be created for tag $TARGET."
           fi
 
   auto-vendor:

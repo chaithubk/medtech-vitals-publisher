@@ -18,6 +18,7 @@ Needs Python 3.11+ and an MQTT broker (the dev container starts Mosquitto for yo
 
 ```bash
 pip install -r requirements.txt
+export MEDTECH_VITALS_SCHEMA="$(python scripts/contract_schemas.py)/vitals/vitals.schema.json"
 python -m src --scenario healthy
 ```
 

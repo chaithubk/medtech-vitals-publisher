@@ -36,6 +36,7 @@ def test_pin_file_exists_and_has_required_fields():
 def test_pin_names_the_vitals_schema():
     pin = _load_json(PIN_FILE)
     assert pin["schemas"] == {"medtech/vitals/latest": "schemas/vitals/vitals.schema.json"}
+    assert set(pin["sha256"]) == set(pin["schemas"].values())
     assert re.fullmatch(r"[0-9a-f]{40}", pin["commit_sha"])
 
 

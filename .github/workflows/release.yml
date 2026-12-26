@@ -286,11 +286,11 @@ jobs:
             org.medtech.contract.version=${{ steps.contract.outputs.version }}
 
   # ─────────────────────────────────────────────────────────────────────────────
-  # Smoke-test the published image in isolation, pulling directly from GHCR.
+  # Verify the published image in isolation, pulling directly from GHCR.
   # Verifies: container starts, MQTT broker accepts connections, vitals flow.
   # ─────────────────────────────────────────────────────────────────────────────
-  smoke-test-image:
-    name: Smoke-test GHCR image
+  release-verification:
+    name: Release verification
     runs-on: ubuntu-latest
     needs: [publish-image, release]
     if: ${{ !inputs.prerelease }}

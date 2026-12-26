@@ -17,7 +17,7 @@
 
 > **Normative Source Note:** This PRD is aspirational. Runtime behavior is
 > normatively defined by implementation and contract artifacts in `README.md`,
-> `src/`, `tests/`, and `contracts/vitals/`.
+> `src/`, `tests/`, and `contracts/`.
 
 > **Versioning Policy:** Service versioning is independent from telemetry
 > contract schema versioning. Service releases track application changes; schema
@@ -90,7 +90,7 @@ The **MedTech Vitals Publisher** fills this gap. It is a deterministic, scenario
 - Integrated Mosquitto broker (port 1883)
 - Configurable publish interval via `PUBLISH_INTERVAL_S` environment variable
 - Scenario selection via `SCENARIO` environment variable
-- Telemetry contract pin (`contracts/vitals/contract-pin.json`) and drift detection CI workflow
+- Telemetry contract pin (`contracts/contract-pin.json`) and drift detection CI workflow
 - GHCR image publishing with pinned release tags
 - Docker healthcheck via `mosquitto_pub` probe
 

@@ -2,7 +2,7 @@
 FROM python:3.11-bookworm AS contract
 WORKDIR /contract
 COPY scripts/contract_schemas.py scripts/
-COPY contracts/vitals/contract-pin.json contracts/vitals/
+COPY contracts/contract-pin.json contracts/
 RUN python scripts/contract_schemas.py /schemas
 
 FROM python:3.11-bookworm

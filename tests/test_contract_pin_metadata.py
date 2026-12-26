@@ -6,8 +6,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent
 CONTRACTS_DIR = REPO_ROOT / "contracts"
-VITALS_DIR = CONTRACTS_DIR / "vitals"
-PIN_FILE = VITALS_DIR / "contract-pin.json"
+PIN_FILE = CONTRACTS_DIR / "contract-pin.json"
 
 
 def _load_json(

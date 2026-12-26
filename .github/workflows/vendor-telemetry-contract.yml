@@ -73,7 +73,7 @@ jobs:
           import os
           from pathlib import Path
 
-          meta = json.loads(Path("contracts/vitals/contract-pin.json").read_text(encoding="utf-8"))
+          meta = json.loads(Path("contracts/contract-pin.json").read_text(encoding="utf-8"))
           compat = meta.get("compatibility", {})
           with open(Path(os.environ["GITHUB_OUTPUT_PATH"]), "a", encoding="utf-8") as out:
               out.write(f"classification={compat.get('classification', 'unknown')}\n")
@@ -112,10 +112,10 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
           git checkout -B "$BRANCH"
-          git add contracts/vitals src/contract_compat.py tests/vectors/version-compat.json
+          git add contracts src/contract_compat.py tests/vectors/version-compat.json
           git commit -m "chore: update telemetry contract to ${TAG}
 
-          Updated contracts/vitals/contract-pin.json to
+          Updated contracts/contract-pin.json to
           chaithubk/medtech-telemetry-contract@${TAG}."
 
           # Refresh the lease so a branch left by an earlier failed run is replaced.

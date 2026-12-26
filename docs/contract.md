@@ -7,7 +7,7 @@ Moved from the root README. How the publisher gets the contract schema and what 
 The canonical v2 MQTT payload schema is centrally owned in
 **[chaithubk/medtech-telemetry-contract](https://github.com/chaithubk/medtech-telemetry-contract)**.
 
-This repository keeps no copy of it. `contracts/vitals/contract-pin.json` names the release
+This repository keeps no copy of it. `contracts/contract-pin.json` names the release
 and its commit, and the schema is downloaded at that commit for tests and image builds. See
 [contracts/README.md](../contracts/README.md) for how it reaches each place and how to update
 the pin.
@@ -53,7 +53,7 @@ python -m src --scenario healthy
 ## Version rule (ADR 0003)
 
 The publisher emits exactly the pinned contract version as `version`
-(`contracts/vitals/contract-pin.json`, `v3.0.0` -> `3.0.0`); startup fails if the tag is
+(`contracts/contract-pin.json`, `v3.0.0` -> `3.0.0`); startup fails if the tag is
 not strict `MAJOR.MINOR.PATCH`. `src/contract_compat.py` is the shared helper, copied
 unchanged from `medtech-telemetry-contract/helpers/python/`; `tests/vectors/` holds the
 shared vectors. Each release declares its contract in the

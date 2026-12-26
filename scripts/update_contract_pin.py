@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Move the telemetry contract pin to another release.
 
-Writes ``contracts/vitals/contract-pin.json`` with the tag, its commit and a summary of
+Writes ``contracts/contract-pin.json`` with the tag, its commit and a summary of
 what changed in the vitals schema. The schema itself stays in the contract repository;
 ``contract_schemas.py`` downloads it at the pinned commit.
 """
@@ -28,12 +28,12 @@ def _read_pinned_tag() -> str:
     """Return the pinned contract tag from metadata."""
     if not METADATA_DEST.exists():
         raise RuntimeError(
-            "No existing pin found. Expected contracts/vitals/contract-pin.json."
+            "No existing pin found. Expected contracts/contract-pin.json."
         )
     data = json.loads(METADATA_DEST.read_text(encoding="utf-8"))
     tag = str(data.get("tag", "")).strip()
     if not tag:
-        raise RuntimeError("Missing 'tag' in contracts/vitals/contract-pin.json")
+        raise RuntimeError("Missing 'tag' in contracts/contract-pin.json")
     return tag
 
 
@@ -209,7 +209,7 @@ def _build_summary_markdown(
             "",
             "## Changed Files",
             "",
-            "- `contracts/vitals/contract-pin.json`",
+            "- `contracts/contract-pin.json`",
         ]
     )
 
@@ -224,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
         help=(
             "Contract repo tag to pin (e.g. v2.0.0). "
             "Use 'latest' to auto-resolve. "
-            "Defaults to the version in contracts/vitals/contract-pin.json."
+            "Defaults to the version in contracts/contract-pin.json."
         ),
     )
     parser.add_argument(

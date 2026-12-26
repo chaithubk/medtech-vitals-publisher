@@ -13,7 +13,7 @@
 ---
 
 
-> **Amended 2026-12-26:** the local schema file is gone. `contract-pin.json` stays, and the
+> **Amended 2026-12-26:** the local schema file is gone. The pin moved to `contracts/contract-pin.json`, and the
 > schema is downloaded from the contract repository at the pinned commit when tests run and
 > images are built. A second copy could differ from the contract without anyone noticing, and
 > the device never used it: its image installs the schema from the contract repository.

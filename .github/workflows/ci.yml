@@ -65,7 +65,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .contract-schemas
-          key: contract-schemas-${{ hashFiles('contracts/vitals/contract-pin.json') }}
+          key: contract-schemas-${{ hashFiles('contracts/contract-pin.json') }}
 
       - name: Run tests with coverage
         run: |
@@ -154,7 +154,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .contract-schemas
-          key: contract-schemas-${{ hashFiles('contracts/vitals/contract-pin.json') }}
+          key: contract-schemas-${{ hashFiles('contracts/contract-pin.json') }}
 
       - name: Verify contract and real demo dataset behavior
         run: |

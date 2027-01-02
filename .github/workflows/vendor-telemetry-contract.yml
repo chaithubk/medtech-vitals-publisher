@@ -72,6 +72,7 @@ jobs:
 
       - name: Update the contract pin
         env:
+          GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.resolve.outputs.tag }}
         run: |
           python scripts/update_contract_pin.py \

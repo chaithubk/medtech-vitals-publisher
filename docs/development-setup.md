@@ -70,6 +70,12 @@ Run all CI-equivalent local checks (with safe auto-fixes) using:
 bash tools/check_ci.sh
 ```
 
+## SBOM
+
+Each GitHub release has `medtech-vitals-publisher-<version>.spdx.json` attached: an SPDX 2.2 list of every package
+in the image, with the image digest. `.github/actions/generate-sbom` writes it, and CI runs the same
+action on every pull request (artifact `sbom`).
+
 ## Tech Stack
 
 - Python 3.11+

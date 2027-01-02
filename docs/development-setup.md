@@ -84,7 +84,7 @@ of a release. It reports only and blocks nothing. To change that, see `vulnerabi
 
 ## Tech Stack
 
-- Python 3.11+
+- Python 3.12+
 - paho-mqtt (MQTT client)
 - Mosquitto 2.x (MQTT broker, bundled in dev container)
 - pytest (testing)

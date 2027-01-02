@@ -1,6 +1,6 @@
 # CLAUDE.md: medtech-vitals-publisher
 
-Python 3.11 synthetic vitals producer (paho-mqtt). Single writer for `medtech/vitals/latest`. Validates every payload against the pinned contract schema before publishing.
+Python synthetic vitals producer (paho-mqtt): 3.14 in the container image, 3.12 on the device. Single writer for `medtech/vitals/latest`. Validates every payload against the pinned contract schema before publishing.
 
 ## Git, branch, commit and PR rules
 

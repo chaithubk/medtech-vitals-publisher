@@ -1,11 +1,11 @@
 # The schemas come from medtech-telemetry-contract at the commit in contract-pin.json.
-FROM python:3.11-bookworm AS contract
+FROM python:3.11-slim-bookworm AS contract
 WORKDIR /contract
 COPY scripts/contract_schemas.py scripts/
 COPY contracts/contract-pin.json contracts/
 RUN python scripts/contract_schemas.py /schemas
 
-FROM python:3.11-bookworm
+FROM python:3.11-slim-bookworm
 
 WORKDIR /app
 
@@ -14,9 +14,10 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends mosquitto mosquitto-clients && \
     rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install
+# Copy requirements and install. setuptools and wheel only build packages, so they do not stay.
 COPY requirements.txt .
-RUN pip install --upgrade pip && pip install -r requirements.txt
+RUN pip install --upgrade pip && pip install -r requirements.txt && \
+    pip uninstall -y setuptools wheel
 
 # Copy source code
 COPY src/ ./src/

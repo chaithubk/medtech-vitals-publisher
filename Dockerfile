@@ -1,11 +1,11 @@
 # The schemas come from medtech-telemetry-contract at the commit in contract-pin.json.
-FROM python:3.11-bookworm AS contract
+FROM python:3.11-slim-bookworm AS contract
 WORKDIR /contract
 COPY scripts/contract_schemas.py scripts/
 COPY contracts/contract-pin.json contracts/
 RUN python scripts/contract_schemas.py /schemas
 
-FROM python:3.11-bookworm
+FROM python:3.11-slim-bookworm
 
 WORKDIR /app
 

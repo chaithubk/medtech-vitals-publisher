@@ -9,7 +9,7 @@
 | **Status** | Active |
 | **Document Class** | Aspirational (product intent and roadmap) |
 | **Service Version** | 2.1.1 |
-| **Last Updated** | 2026-05-29 |
+| **Last Updated** | 2027-01-02 |
 
 > **Synthetic Data and Privacy Declaration:** No real patient PHI/PII is used,
 > transmitted, or stored. Synthetic records may contain person-like demographic
@@ -31,7 +31,7 @@ Reliable automated early warning systems (EWS) require a continuous, high-fideli
 
 Without a robust vitals simulator, the entire downstream pipeline — edge analytics, UI, cloud ingestion, CI — is blocked. More critically, without a simulator that can reproduce clinically realistic scenarios (steady healthy baseline, early sepsis-onset trajectory, and critical deterioration), the sepsis detection model cannot be regression-tested and the alarm system cannot be validated.
 
-The **MedTech Vitals Publisher** fills this gap. It is a deterministic, scenario-driven Python MQTT publisher that generates Synthea-modeled vital signs at a configurable publish interval. It also bundles a Mosquitto broker, making it the single point of MQTT network entry for the entire containerized stack.
+The **MedTech Vitals Publisher** fills this gap. It is a deterministic, scenario-driven Python MQTT publisher that generates Synthea-modeled vital signs at a configurable publish interval. It connects to the stack's broker, which runs as its own service with one account per service.
 
 ### Clinical Scenarios Supported
 
@@ -51,7 +51,7 @@ The **MedTech Vitals Publisher** fills this gap. It is a deterministic, scenario
 |---|---|
 | **Edge Analytics Engineer** | A reliable, schema-compliant vitals feed to test inference at all three acuity levels without needing physical hardware |
 | **Clinician UI Engineer** | A predictable data stream to validate alarm rendering, chart updates, and risk badge display |
-| **Platform Integration Engineer** | A MQTT broker + publisher as a single Docker service dependency for `docker compose up` |
+| **Platform Integration Engineer** | A publisher image that connects to the stack's broker with its own account, configured by environment variables |
 | **QA / Validation Engineer** | Deterministic scenario replay to confirm identical vitals produce identical risk predictions across builds |
 
 ### Secondary Users
@@ -77,7 +77,7 @@ The **MedTech Vitals Publisher** fills this gap. It is a deterministic, scenario
 | Publish latency (p99) | **< 50 ms** per publish cycle | Timed integration test |
 | Schema compliance rate | **100%** of published payloads valid against contract | Runtime schema validator + CI |
 | Scenario determinism | Identical seed → identical sequence | CI regression fixture comparison |
-| Broker availability (MQTT health check) | **< 15 s** to ready after container start | Docker healthcheck in compose |
+| Broker availability (MQTT health check) | **< 15 s** to ready after container start | `broker` health check in medtech-platform Compose |
 
 ---
 
@@ -87,12 +87,11 @@ The **MedTech Vitals Publisher** fills this gap. It is a deterministic, scenario
 
 - Deterministic vitals generation for `healthy`, `sepsis`, `critical` scenarios
 - MQTT publish on topic `medtech/vitals/latest`
-- Integrated Mosquitto broker (port 1883)
+- Connects to the broker in `MQTT_BROKER` and `MQTT_PORT`, with an account when `MQTT_USERNAME` is set
 - Configurable publish interval via `PUBLISH_INTERVAL_S` environment variable
 - Scenario selection via `SCENARIO` environment variable
 - Telemetry contract pin (`contracts/contract-pin.json`) and drift detection CI workflow
 - GHCR image publishing with pinned release tags
-- Docker healthcheck via `mosquitto_pub` probe
 
 ### Out of Scope
 
@@ -141,9 +140,9 @@ Every published payload MUST conform to the telemetry contract (`vitals.schema.j
 }
 ```
 
-### FR-003: MQTT Broker Integration
+### FR-003: MQTT Broker Connection
 
-The service MUST start a Mosquitto broker on port 1883 and publish on `medtech/vitals/latest` using QoS 1 (at-least-once delivery).
+The service MUST connect to the broker named by `MQTT_BROKER` and `MQTT_PORT`, sign in with `MQTT_USERNAME` and the password in `MQTT_PASSWORD_FILE` when they are set, and publish on `medtech/vitals/latest` using QoS 1 (at-least-once delivery). It MUST NOT start a broker of its own: the device and medtech-platform Compose run the broker as a separate service ([ADR-002](../adr/ADR-002-mqtt-for-inter-service-telemetry.md)).
 
 ### FR-004: Contract Pinning
 
@@ -179,7 +178,7 @@ The service MUST take the telemetry contract schema from the contract repository
 | Risk | Likelihood | Severity | Risk Control |
 |---|---|---|---|
 | Scenario drift from real clinical vitals profiles | Medium | High (invalid inference testing) | Clinically reviewed Synthea reference profiles document acceptable ranges |
-| MQTT broker crash silently starves downstream services | Low | High (no inference, no alarm) | Docker healthcheck + `depends_on: service_healthy` in compose |
+| MQTT broker crash silently starves downstream services | Low | High (no inference, no alarm) | Broker is its own service with a health check and restart policy (medtech-platform Compose, systemd on the device); the publisher reconnects |
 | Schema drift between publisher and contract | Medium | High (downstream parse failures) | Contract pin + CI drift-check workflow |
 | Publish interval misconfigured to 0 | Low | Medium (CPU saturation) | Input validation guard at startup |
 

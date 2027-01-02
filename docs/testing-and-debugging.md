@@ -17,7 +17,7 @@ src/
 
 ## Verifying Messages
 
-**From inside the container** — subscribe with `mosquitto_sub`:
+**From inside the dev container**, which runs its own broker, subscribe with `mosquitto_sub`:
 ```bash
 # Vitals payload
 mosquitto_sub -h localhost -p 1883 -t medtech/vitals/latest -v

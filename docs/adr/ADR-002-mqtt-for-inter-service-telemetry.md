@@ -8,6 +8,7 @@
 | **Date** | 2026-05-13 |
 | **Deciders** | MedTech R&D, Systems Architect |
 | **Affected Repos** | `medtech-vitals-publisher`, `medtech-edge-analytics`, `medtech-clinician-ui`, `medtech-telemetry-cloud` |
+| **Amended** | 2027-01-02: the publisher image no longer bundles a broker. Mosquitto runs as its own service, with one account per service and an ACL that allows one writer per topic, on the device (medtech-device-os `recipes-support/mosquitto`) and in medtech-platform Compose. The choice of MQTT is unchanged. |
 
 ---
 
@@ -28,7 +29,7 @@ The MedTech platform requires a reliable mechanism for transporting vital-signs 
 
 **MQTT is selected as the standard inter-service telemetry transport.**
 
-Mosquitto (open-source MQTT broker) is used as the embedded broker. The vitals publisher bundles the broker and publishes on `medtech/vitals/latest`. All consumers subscribe independently. This architecture is used for both the Docker Compose simulation environment and the on-device Yocto deployment, and scales uniformly to cloud integrations.
+Mosquitto (open-source MQTT broker) is the broker. It runs as its own service, and the vitals publisher connects to it and publishes on `medtech/vitals/latest`. All consumers subscribe independently, each with its own account. This architecture is used for both the Docker Compose simulation environment and the on-device Yocto deployment, and scales uniformly to cloud integrations.
 
 ---
 
@@ -81,7 +82,7 @@ MQTT's network-based transport enables container-isolated integration testing in
 
 ### Neutral
 
-- The Mosquitto broker is bundled in the `medtech-vitals-publisher` container; future deployments may externalize the broker if needed for multi-device scenarios
+- The broker is not part of any service image. Each service reads `MQTT_BROKER`, `MQTT_PORT`, `MQTT_USERNAME` and `MQTT_PASSWORD_FILE`, so the same image works on any broker that provides its account
 
 ---
 

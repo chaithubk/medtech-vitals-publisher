@@ -1,5 +1,5 @@
 name: Smoke-test vitals-publisher image
-description: Starts the image, waits for healthy, verifies MQTT broker and vitals publication.
+description: Starts the image beside a broker and verifies that vitals are published.
 
 inputs:
   image:
@@ -25,53 +25,54 @@ runs:
       shell: bash
       run: docker network create smoke-net
 
+    # The image has no broker of its own, as on the device.
+    - name: Start a broker
+      shell: bash
+      run: |
+        docker run -d --name smoke-broker --network smoke-net --hostname broker \
+          eclipse-mosquitto:2 mosquitto -c /mosquitto-no-auth.conf
+
     - name: Start vitals-publisher container
       shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
       run: |
         docker run -d \
           --name vitals-publisher \
           --network smoke-net \
           --hostname vitals-publisher \
-          -e MQTT_BROKER=localhost \
+          -e MQTT_BROKER=broker \
           -e MQTT_PORT=1883 \
           -e PUBLISH_INTERVAL_S=5 \
           -e SCENARIO=healthy \
           -e LOGLEVEL=DEBUG \
           -e PYTHONUNBUFFERED=1 \
-          ${{ inputs.image }}
-
-    - name: Wait for container to be healthy
-      shell: bash
-      run: |
-        echo "Waiting for vitals-publisher healthcheck..."
-        timeout 40 sh -c \
-          'until [ "$(docker inspect --format={{.State.Health.Status}} vitals-publisher 2>/dev/null)" = "healthy" ]; do sleep 2; done'
-        echo "✅ Container is healthy"
-
-    - name: Verify MQTT broker accepts connections
-      shell: bash
-      run: |
-        docker run --rm --network smoke-net \
-          --entrypoint mosquitto_pub eclipse-mosquitto:2 \
-          -h vitals-publisher -p 1883 -t medtech/smoke/probe -m ping
-        echo "✅ Broker reachable"
+          "${IMAGE}"
 
     - name: Verify vitals are being published
       shell: bash
       run: |
         docker run --rm --network smoke-net \
           --entrypoint mosquitto_sub eclipse-mosquitto:2 \
-          -h vitals-publisher -p 1883 -t 'medtech/vitals/latest' -C 1 -W 20
+          -h broker -p 1883 -t 'medtech/vitals/latest' -C 1 -W 20
         echo "✅ Vitals message received"
+
+    - name: Verify the publisher is still running
+      shell: bash
+      run: |
+        [ "$(docker inspect --format='{{.State.Running}}' vitals-publisher)" = "true" ]
+        echo "✅ vitals-publisher running"
 
     - name: Dump container logs on failure
       if: failure()
       shell: bash
-      run: docker logs vitals-publisher
+      run: |
+        docker logs vitals-publisher
+        docker logs smoke-broker
 
     - name: Tear down
       if: always()
       shell: bash
       run: |
-        docker rm -f vitals-publisher 2>/dev/null || true
+        docker rm -f vitals-publisher smoke-broker 2>/dev/null || true
         docker network rm smoke-net    2>/dev/null || true

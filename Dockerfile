@@ -9,11 +9,6 @@ FROM python:3.14-slim-bookworm
 
 WORKDIR /app
 
-# Install Mosquitto MQTT broker for local development and integration testing
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends mosquitto mosquitto-clients && \
-    rm -rf /var/lib/apt/lists/*
-
 # Copy requirements and install
 COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
@@ -22,14 +17,9 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 COPY src/ ./src/
 COPY tests/ ./tests/
 COPY contracts/ ./contracts/
-COPY mosquitto.conf /etc/mosquitto/mosquitto.conf
 
 # Same path as on the device; the app validates every payload against it.
 COPY --from=contract /schemas/ /usr/share/medtech/contracts/
-
-# Startup script: launch mosquitto broker then the Python simulator
-COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
 
 # Environment variables
 ENV PYTHONUNBUFFERED=1
@@ -38,7 +28,7 @@ ENV MQTT_PORT=1883
 ENV SCENARIO=healthy
 ENV LOGLEVEL=INFO
 
-HEALTHCHECK --interval=5s --timeout=5s --start-period=15s --retries=3 \
-    CMD mosquitto_pub -h localhost -p ${MQTT_PORT:-1883} -t medtech/health/probe -m ping || exit 1
-
-CMD ["/entrypoint.sh"]
+# No broker in the image: it connects to MQTT_BROKER, as on the device, where mosquitto
+# runs with one account per service. No HEALTHCHECK either; the device watches the
+# service with systemd WatchdogSec, and Compose waits on the broker.
+CMD ["python", "-m", "src"]

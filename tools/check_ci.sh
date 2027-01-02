@@ -105,11 +105,15 @@ run_docker_smoke_test() {
 
   docker build -t "${image_name}" .
 
+  # The image has no broker of its own: run one beside it.
+  docker run -d --name "${container_name}-broker" --network "${network_name}" --hostname broker \
+    eclipse-mosquitto:2 mosquitto -c /mosquitto-no-auth.conf >/dev/null
+
   docker run -d \
     --name "${container_name}" \
     --network "${network_name}" \
     --hostname vitals-publisher \
-    -e MQTT_BROKER=localhost \
+    -e MQTT_BROKER=broker \
     -e MQTT_PORT=1883 \
     -e PUBLISH_INTERVAL_S=5 \
     -e SCENARIO=healthy \
@@ -117,23 +121,16 @@ run_docker_smoke_test() {
     -e PYTHONUNBUFFERED=1 \
     "${image_name}" >/dev/null
 
-  local deadline=$((SECONDS + 40))
-  while [[ "$(docker inspect --format='{{.State.Health.Status}}' "${container_name}" 2>/dev/null)" != "healthy" ]]; do
-    if (( SECONDS >= deadline )); then
-      echo "Timed out waiting for container health"
-      return 1
-    fi
-    sleep 2
-  done
-
-  docker run --rm --network "${network_name}" \
-    --entrypoint mosquitto_pub eclipse-mosquitto:2 \
-    -h vitals-publisher -p 1883 -t medtech/smoke/probe -m ping
-
   docker run --rm --network "${network_name}" \
     --entrypoint mosquitto_sub eclipse-mosquitto:2 \
-    -h vitals-publisher -p 1883 -t 'medtech/vitals/latest' -C 1 -W 20
+    -h broker -p 1883 -t 'medtech/vitals/latest' -C 1 -W 20
 
+  [[ "$(docker inspect --format='{{.State.Running}}' "${container_name}")" == "true" ]] || {
+    echo "vitals-publisher stopped"
+    return 1
+  }
+
+  docker rm -f "${container_name}-broker" >/dev/null 2>&1 || true
   docker rm -f "${container_name}" >/dev/null 2>&1 || true
   docker network rm "${network_name}" >/dev/null 2>&1 || true
 }

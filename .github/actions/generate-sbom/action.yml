@@ -1,7 +1,7 @@
 name: Generate SBOM
 description: >-
   Write an SPDX 2.2 SBOM of a container image and fail when it does not list
-  mosquitto and paho-mqtt.
+  paho-mqtt.
 
 inputs:
   image:
@@ -65,8 +65,8 @@ runs:
       run: |
         set -euo pipefail
         jq -e '.spdxVersion == "SPDX-2.2"
-          and ([.packages[].name] | contains(["mosquitto", "paho-mqtt"]))' "$OUTPUT" >/dev/null || {
-          echo "::error::The SBOM is not SPDX 2.2 or does not list mosquitto and paho-mqtt"
+          and ([.packages[].name] | contains(["paho-mqtt"]))' "$OUTPUT" >/dev/null || {
+          echo "::error::The SBOM is not SPDX 2.2 or does not list paho-mqtt"
           exit 1
         }
         echo "$(jq '.packages | length' "$OUTPUT") packages listed"

@@ -6,7 +6,7 @@ Publishes to MQTT broker every 10 seconds.
 Data source for entire platform (replaces real hardware).
 
 ## Tech Stack
-- Python 3.11+
+- Python 3.12+
 - paho-mqtt 1.6.1
 - pytest (testing)
 - Docker (containerization)

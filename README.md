@@ -14,7 +14,7 @@ No real patient data is used, sent or stored.
 
 ## Quick start
 
-Needs Python 3.11+ and an MQTT broker (the dev container starts Mosquitto for you).
+Needs Python 3.12+ and an MQTT broker (the dev container starts Mosquitto for you).
 
 ```bash
 pip install -r requirements.txt

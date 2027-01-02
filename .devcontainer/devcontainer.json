@@ -1,5 +1,5 @@
 {
-  "name": "Vitals Publisher (Python 3.11)",
+  "name": "Vitals Publisher (Python 3.12)",
   "dockerFile": "Dockerfile",
   "context": "..",
   "features": {

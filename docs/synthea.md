@@ -89,7 +89,6 @@ python -m src \
 Current GitHub Actions workflows do **not** load or source `.env.demo`.
 
 - CI tests/lint/build: `.github/workflows/ci.yml`
-- Docker PR build: `.github/workflows/docker-build.yml`
 - Dataset generator: `.github/workflows/generate-synthea-dataset.yml`
 - Release pipeline: `.github/workflows/release.yml`
 

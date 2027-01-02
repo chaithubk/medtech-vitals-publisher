@@ -1,67 +1,81 @@
-name: Vitals Publisher - Tests & Quality Checks
+name: CI
 
+# Required check for the main ruleset: "CI Status". It always reports, and fails
+# when any job below fails or is cancelled.
 on:
-  push:
-    branches: [main, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  workflow-lint:
+    name: Workflow lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint workflows
+        uses: ./.github/actions/lint-workflows
+
   lint:
     name: Lint
-    runs-on: ubuntu-latest
-    
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: '3.11'
-          cache: 'pip'
-      
-      - name: Install linting tools
-        run: |
-          pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-dev.txt
-      
-      - name: Check formatting with black
+          persist-credentials: false
+
+      - name: Set up Python environment
+        uses: ./.github/actions/setup-python-env
+        with:
+          requirements: requirements.txt requirements-dev.txt
+
+      - name: Check formatting (black)
         run: black --check src tests --line-length=120
-      
-      - name: Check import sorting with isort
+
+      - name: Check import order (isort)
         run: isort --check-only src tests --profile=black
-      
-      - name: Lint with flake8
+
+      - name: Lint (flake8)
         run: |
           flake8 src tests --count --select=E9,F63,F7,F82 --show-source --statistics
           flake8 src tests --count --max-complexity=10 --max-line-length=120 --statistics
-      
-      - name: Type check with mypy
-        run: |
-          mypy src --ignore-missing-imports
+
+      - name: Type check (mypy)
+        run: mypy src --ignore-missing-imports
 
   test:
     name: Unit tests
-    runs-on: ubuntu-latest
     needs: lint
-    
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: '3.11'
-          cache: 'pip'
-      
-      - name: Install dependencies
-        run: |
-          pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-dev.txt
-      
-      - name: Cache the contract schemas
+          persist-credentials: false
+
+      - name: Set up Python environment
+        uses: ./.github/actions/setup-python-env
+        with:
+          requirements: requirements.txt requirements-dev.txt
+
+      - name: Cache contract schemas
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .contract-schemas
@@ -75,50 +89,49 @@ jobs:
             --cov-report=html \
             --cov-report=term-missing \
             --cov-fail-under=80
-      
+
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
-          file: ./coverage.xml
+          files: ./coverage.xml
           fail_ci_if_error: false
-        continue-on-error: true
-      
-      - name: Archive coverage report
+
+      - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-report
           path: htmlcov/
+          retention-days: 14
 
   security:
     name: Security scan
-    runs-on: ubuntu-latest
     needs: lint
-    
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: '3.11'
-      
-      - name: Install security tools
-        run: |
-          pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-dev.txt
-      
-      - name: Run bandit security check
+          persist-credentials: false
+
+      - name: Set up Python environment
+        uses: ./.github/actions/setup-python-env
+        with:
+          requirements: requirements.txt requirements-dev.txt
+
+      - name: Static security analysis (bandit)
         run: |
           # Full report for the artifact; the gate fails on medium or high severity.
           bandit -r src -f json -o bandit-report.json --exit-zero
           bandit -r src -ll
 
-      - name: Dependency vulnerability check (pip-audit)
+      - name: Dependency audit (pip-audit)
         run: |
           pip-audit -r requirements.txt -f json -o pip-audit-report.json
           pip-audit -r requirements.txt
 
-      - name: Upload reports
+      - name: Upload security reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -126,37 +139,36 @@ jobs:
           path: |
             bandit-report.json
             pip-audit-report.json
+          retention-days: 14
 
   contract-and-data-gate:
     name: Contract and demo data tests
-    runs-on: ubuntu-latest
     needs: [lint, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     env:
       SCENARIO: sepsis
       SYNTHEA_DATA_PATH: data/synthea/demo/csv
       PATIENT_ID: 79590754-4679-dafd-8aab-103706580fff
       SEED: "42"
-
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          persist-credentials: false
 
-      - name: Install dependencies
-        run: |
-          pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-dev.txt
+      - name: Set up Python environment
+        uses: ./.github/actions/setup-python-env
+        with:
+          requirements: requirements.txt requirements-dev.txt
 
-      - name: Cache the contract schemas
+      - name: Cache contract schemas
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .contract-schemas
           key: contract-schemas-${{ hashFiles('contracts/contract-pin.json') }}
 
-      - name: Verify contract and real demo dataset behavior
+      - name: Verify contract and demo dataset behavior
         run: |
           test -d data/synthea/demo/csv
           pytest -v --maxfail=1 \
@@ -167,17 +179,19 @@ jobs:
 
   image-test:
     name: Image test
-    runs-on: ubuntu-latest
     needs: [lint, test, contract-and-data-gate]
-    permissions:
-      contents: read
-
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Build Docker image
+      - name: Build image (local)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -187,18 +201,18 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Run smoke tests
+      - name: Smoke-test the image
         uses: ./.github/actions/smoke-test
         with:
           image: medtech-vitals-publisher:ci
 
-  # Aggregate gate: the single required check for branch rulesets. Lists every
+  # Aggregate gate: the single required check for the main ruleset. Lists every
   # job in this workflow; skipped jobs count as passed, failed/cancelled do not.
   ci-status:
     name: CI Status
     if: always()
-    needs: [lint, test, security, contract-and-data-gate, image-test]
-    runs-on: ubuntu-latest
+    needs: [workflow-lint, lint, test, security, contract-and-data-gate, image-test]
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions: {}
     steps:

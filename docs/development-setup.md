@@ -73,7 +73,8 @@ bash tools/check_ci.sh
 ## SBOM
 
 Each GitHub release has `medtech-vitals-publisher-<version>.spdx.json` attached: an SPDX 2.2 list of every package
-in the image, with the image digest. `.github/actions/generate-sbom` writes it, and CI runs the same
+in the image, with the image digest, for audit tools and scanners. `.packages.txt` is the same list
+for people. `.github/actions/generate-sbom` writes it, and CI runs the same
 action on every pull request (artifact `sbom`).
 
 ## Tech Stack

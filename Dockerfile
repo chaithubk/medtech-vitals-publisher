@@ -14,9 +14,10 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends mosquitto mosquitto-clients && \
     rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install
+# Copy requirements and install. setuptools and wheel only build packages, so they do not stay.
 COPY requirements.txt .
-RUN pip install --upgrade pip && pip install -r requirements.txt
+RUN pip install --upgrade pip && pip install -r requirements.txt && \
+    pip uninstall -y setuptools wheel
 
 # Copy source code
 COPY src/ ./src/

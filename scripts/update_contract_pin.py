@@ -9,6 +9,7 @@ what changed in the vitals schema. The schema itself stays in the contract repos
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -37,10 +38,19 @@ def _read_pinned_tag() -> str:
     return tag
 
 
+def _api_request(url: str) -> urllib.request.Request:
+    """A GitHub API request, with GH_TOKEN when set: anonymous calls share a low rate limit."""
+    headers = {"Accept": "application/vnd.github+json"}
+    token = os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return urllib.request.Request(url, headers=headers)
+
+
 def _fetch_latest_tag() -> str:
     """Return the latest published tag name from the contract repo via GitHub API."""
     url = f"https://api.github.com/repos/{REPO_OWNER}/{REPO_NAME}/releases/latest"
-    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
+    req = _api_request(url)
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read())
@@ -48,9 +58,7 @@ def _fetch_latest_tag() -> str:
     except Exception:
         # Fall back to listing tags if there are no GitHub releases
         url = f"https://api.github.com/repos/{REPO_OWNER}/{REPO_NAME}/tags"
-        req = urllib.request.Request(
-            url, headers={"Accept": "application/vnd.github+json"}
-        )
+        req = _api_request(url)
         with urllib.request.urlopen(req, timeout=15) as resp:
             tags = json.loads(resp.read())
             if not tags:
@@ -60,7 +68,7 @@ def _fetch_latest_tag() -> str:
 
 def _github_api_json(url: str) -> Any:
     """Call GitHub REST API and return decoded JSON payload."""
-    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
+    req = _api_request(url)
     with urllib.request.urlopen(req, timeout=15) as resp:
         return json.loads(resp.read())
 

@@ -28,17 +28,32 @@ on:
         required: false
         default: ""
 
+permissions:
+  contents: read
+
+concurrency:
+  group: generate-synthea-dataset
+  cancel-in-progress: false
+
 jobs:
   generate:
-    name: Generate CSV Dataset
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
+    name: Generate CSV dataset
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Inputs reach the scripts through env, never inline into shell.
+    env:
+      SYNTHEA_VERSION: ${{ inputs.synthea_version }}
+      MODULE: ${{ inputs.module }}
+      POPULATION: ${{ inputs.population }}
+      SEED: ${{ inputs.seed }}
+      STATE: ${{ inputs.state }}
+      ARTIFACT_OVERRIDE: ${{ inputs.artifact_name }}
     steps:
       # ── 1. Checkout ─────────────────────────────────────────────────────────
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # ── 2. Java (Temurin 17) ─────────────────────────────────────────────────
       - name: Set up Java (Temurin 17)
@@ -50,7 +65,7 @@ jobs:
       # ── 3. Download Synthea JAR ──────────────────────────────────────────────
       - name: Download synthea-with-dependencies.jar
         run: |
-          VERSION="${{ github.event.inputs.synthea_version }}"
+          VERSION="${SYNTHEA_VERSION}"
           JAR_URL="https://github.com/synthetichealth/synthea/releases/download/v${VERSION}/synthea-with-dependencies.jar"
           echo "Downloading Synthea ${VERSION} from: ${JAR_URL}"
           curl -fsSL -o synthea-with-dependencies.jar "${JAR_URL}"
@@ -60,24 +75,21 @@ jobs:
       - name: Run Synthea simulation
         run: |
           java -jar synthea-with-dependencies.jar \
-            -p "${{ github.event.inputs.population }}" \
-            -s "${{ github.event.inputs.seed }}" \
-            -m "${{ github.event.inputs.module }}" \
+            -p "${POPULATION}" \
+            -s "${SEED}" \
+            -m "${MODULE}" \
             --exporter.csv.export=true \
             --exporter.fhir.export=false \
             --exporter.hospital.fhir.export=false \
             --exporter.practitioner.fhir.export=false \
-            "${{ github.event.inputs.state }}"
+            "${STATE}"
 
       # ── 5. Compute artifact name & zip CSV output ────────────────────────────
       - name: Package CSV output
         id: package
         run: |
-          MODULE="${{ github.event.inputs.module }}"
-          POPULATION="${{ github.event.inputs.population }}"
-          SEED="${{ github.event.inputs.seed }}"
-          VERSION="${{ github.event.inputs.synthea_version }}"
-          OVERRIDE="${{ github.event.inputs.artifact_name }}"
+          VERSION="${SYNTHEA_VERSION}"
+          OVERRIDE="${ARTIFACT_OVERRIDE}"
 
           if [ -n "${OVERRIDE}" ]; then
             ARTIFACT_NAME="${OVERRIDE}"
@@ -105,8 +117,10 @@ jobs:
 
       # ── 6. Generate manifest.json ────────────────────────────────────────────
       - name: Generate manifest.json
+        env:
+          ARTIFACT_NAME_OUT: ${{ steps.package.outputs.artifact_name }}
         run: |
-          ARTIFACT_NAME="${{ steps.package.outputs.artifact_name }}"
+          ARTIFACT_NAME="${ARTIFACT_NAME_OUT}"
           CSV_DIR="output/csv"
 
           # Count files and total data rows (header excluded) in a single loop
@@ -120,16 +134,16 @@ jobs:
           done
 
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          GIT_SHA="${{ github.sha }}"
+          GIT_SHA="${GITHUB_SHA}"
 
           cat > manifest.json << EOF
           {
             "artifact_name": "${ARTIFACT_NAME}",
-            "synthea_version": "${{ github.event.inputs.synthea_version }}",
-            "module": "${{ github.event.inputs.module }}",
-            "population": ${{ github.event.inputs.population }},
-            "seed": ${{ github.event.inputs.seed }},
-            "state": "${{ github.event.inputs.state }}",
+            "synthea_version": "${SYNTHEA_VERSION}",
+            "module": "${MODULE}",
+            "population": ${POPULATION},
+            "seed": ${SEED},
+            "state": "${STATE}",
             "git_sha": "${GIT_SHA}",
             "generated_at": "${TIMESTAMP}",
             "csv_file_count": ${FILE_COUNT},

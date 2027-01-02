@@ -1,8 +1,8 @@
 name: Update Telemetry Contract
 
+# Pins a contract tag in contracts/contract-pin.json and opens the update PR.
+# Called by contract-drift-check.yml (which owns the release dispatch) or run by hand.
 on:
-  repository_dispatch:
-    types: [contract-release-published]
   workflow_dispatch:
     inputs:
       tag:
@@ -19,20 +19,29 @@ on:
         type: string
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+
+concurrency:
+  group: vendor-telemetry-contract
+  cancel-in-progress: false
 
 jobs:
   vendor:
     name: Open contract update PR
-    runs-on: ubuntu-latest
-
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write      # push the update branch
+      pull-requests: write # open or edit the update PR
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Credentials stay on the checkout: this job pushes the update branch.
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up Python environment
+        uses: ./.github/actions/setup-python-env
         with:
-          python-version: "3.11"
+          pip-cache: "false"
 
       - name: Resolve target tag
         id: resolve
@@ -59,9 +68,11 @@ jobs:
           fi
 
       - name: Update the contract pin
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
         run: |
           python scripts/update_contract_pin.py \
-            --tag "${{ steps.resolve.outputs.tag }}" \
+            --tag "$TAG" \
             --summary-file /tmp/contract-pr-summary.md
 
       - name: Read compatibility metadata
@@ -84,8 +95,9 @@ jobs:
       - name: Vendor shared version helper (no-op until the tag ships helpers/)
         env:
           GH_TOKEN: ${{ secrets.CD_PAT || secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.resolve.outputs.tag }}
         run: |
-          bash .github/scripts/contract_helper_sync.sh fetch "${{ steps.resolve.outputs.tag }}" src/contract_compat.py tests/vectors/version-compat.json
+          bash .github/scripts/contract_helper_sync.sh fetch "$TAG" src/contract_compat.py tests/vectors/version-compat.json
 
       - name: Check for changes
         id: changes
@@ -175,4 +187,6 @@ jobs:
 
       - name: No-op summary
         if: steps.changes.outputs.changed == 'false'
-        run: echo "✅ Contract already at ${{ steps.resolve.outputs.tag }} — no PR needed."
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: echo "Contract already at ${TAG}; no PR needed."
